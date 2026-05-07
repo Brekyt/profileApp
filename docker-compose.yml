@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: profile_app_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: profile_app
+    ports:
+      # 5433 на хосте → 5432 внутри контейнера.
+      # 5433 выбран, чтобы не конфликтовать с локальным PostgreSQL.
+      - "5433:5432"
+    volumes:
+      # Именованный volume — данные БД сохраняются между перезапусками.
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend   # папка с Dockerfile
+    container_name: profile_app_backend
+    restart: unless-stopped
+    depends_on:
+      - postgres           # Docker запустит postgres перед backend
+    environment:
+      # Внутри Docker контейнеры видят друг друга по имени сервиса,
+      # поэтому DB_HOST=postgres (не localhost), DB_PORT=5432 (внутренний порт).
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: profile_app
+      JWT_ACCESS_SECRET: super_secret_access_key_change_me_in_production
+      JWT_REFRESH_SECRET: super_secret_refresh_key_change_me_in_production
+      JWT_ACCESS_EXPIRES_IN: 15m
+      JWT_REFRESH_EXPIRES_IN: 7d
+      PORT: 3001
+    ports:
+      - "3001:3001"        # API доступен с хоста на том же порту
+    volumes:
+      # Монтируем папку uploads с хоста — загруженные файлы не исчезнут
+      # при пересборке образа.
+      - ./backend/uploads:/app/uploads
+
+volumes:
+  postgres_data:

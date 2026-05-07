@@ -1,0 +1,28 @@
+# Зависимости
+node_modules/
+
+# Сборка
+dist/
+build/
+
+# Переменные окружения (реальные значения — не коммитить)
+.env
+.env.local
+.env.*.local
+
+# macOS
+.DS_Store
+
+# Логи
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Docker
+.docker/
